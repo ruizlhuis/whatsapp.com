@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador WhatsApp</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background-color: #0a0a0a;
+      border: 1px solid #25D366;
+      border-radius: 12px;
+      padding: 28px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #25D366;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #cccccc;
+      margin-bottom: 6px;
+      margin-top: 14px;
+    }
+
+    input, textarea {
+      width: 100%;
+      background-color: #000000;
+      color: #ffffff;
+      border: 1px solid #25D366;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.25);
+    }
+
+    textarea {
+      min-height: 85px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .numero-limpio {
+      font-size: 0.8rem;
+      color: #25D366;
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    .botones {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button, .btn-abrir {
+      flex: 1;
+      padding: 11px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      border: 1px solid #25D366;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-abrir {
+      background-color: #25D366;
+      color: #000000;
+    }
+
+    .btn-abrir:hover {
+      background-color: #1ebe5d;
+    }
+
+    .btn-copiar {
+      background-color: #000000;
+      color: #25D366;
+    }
+
+    .btn-copiar:hover {
+      background-color: rgba(37, 211, 102, 0.12);
+    }
+
+    .resultado {
+      margin-top: 18px;
+      padding: 12px;
+      background-color: #000000;
+      border: 1px solid #25D366;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #a3a3a3;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Link de WhatsApp</h2>
+
+    <label for="telefono">Número</label>
+    <input
+      id="telefono"
+      type="text"
+      placeholder="Ej: +54 9 11 3648-2803"
+      autocomplete="off"
+    />
+    <div class="numero-limpio" id="previewNumero"></div>
+
+    <label for="mensaje">Mensaje</label>
+    <textarea id="mensaje"></textarea>
+
+    <div class="botones">
+      <a id="abrirBtn" class="btn-abrir" href="#" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+      <button type="button" class="btn-copiar" id="copiarBtn">Copiar Link</button>
+    </div>
+
+    <div class="resultado" id="resultado">Pegá un número para generar el link...</div>
+  </div>
+
+  <script>
+    const telefonoInput = document.getElementById("telefono");
+    const mensajeInput = document.getElementById("mensaje");
+    const previewNumero = document.getElementById("previewNumero");
+    const resultado = document.getElementById("resultado");
+    const abrirBtn = document.getElementById("abrirBtn");
+    const copiarBtn = document.getElementById("copiarBtn");
+
+    mensajeInput.value = "Feliz cumplea\u00F1os \u{1F382}\u{1F388}\u{2615}\u{FE0F}";
+
+    function actualizarLink() {
+      const soloNumeros = telefonoInput.value.replace(/\D/g, "");
+
+      previewNumero.textContent = soloNumeros ? `Ordenado: ${soloNumeros}` : "";
+
+      if (!soloNumeros) {
+        resultado.textContent = "Pegá un número para generar el link...";
+        abrirBtn.href = "#";
+        return "";
+      }
+
+      const textoFinal = mensajeInput.value.trim();
+      const link = textoFinal
+        ? `https://api.whatsapp.com/send?phone=${soloNumeros}&text=${encodeURIComponent(textoFinal)}`
+        : `https://api.whatsapp.com/send?phone=${soloNumeros}`;
+
+      resultado.textContent = link;
+      abrirBtn.href = link;
+      return link;
+    }
+
+    telefonoInput.addEventListener("input", actualizarLink);
+    mensajeInput.addEventListener("input", actualizarLink);
+
+    abrirBtn.addEventListener("click", (e) => {
+      const link = actualizarLink();
+      if (!link) {
+        e.preventDefault();
+        telefonoInput.focus();
+      }
+    });
+
+    copiarBtn.addEventListener("click", async () => {
+      const link = actualizarLink();
+      if (!link) {
+        telefonoInput.focus();
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(link);
+        copiarBtn.textContent = "¡Copiado!";
+        setTimeout(() => (copiarBtn.textContent = "Copiar Link"), 1500);
+      } catch {
+        alert("No se pudo copiar el link.");
+      }
+    });
+  </script>
+</body>
+</html>
