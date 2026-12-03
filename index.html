@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Link de WhatsApp</title>
+  <style>
+    @property --angulo {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes recorrer-borde {
+      0% {
+        --angulo: 0deg;
+      }
+      100% {
+        --angulo: 360deg;
+      }
+    }
+
+    @keyframes brillo-verde {
+      0% {
+        background-position: 150% 0;
+      }
+      100% {
+        background-position: -150% 0;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #000000;
+      color: #888888;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Bordes base en gris y luz verde de 4px al pasar el mouse */
+    .borde-led {
+      position: relative;
+      border-radius: 8px;
+      border: 1px solid #333333;
+      background-color: #000000;
+      transition: box-shadow 0.3s ease, color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .borde-led::before {
+      content: "";
+      position: absolute;
+      inset: -2.5px;
+      border-radius: inherit;
+      padding: 4px;
+      background: conic-gradient(
+        from var(--angulo),
+        transparent 0%,
+        transparent 68%,
+        #25D366 82%,
+        #b8ffd0 92%,
+        #25D366 98%,
+        transparent 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .borde-led:hover::before {
+      opacity: 1;
+      animation: recorrer-borde 1.6s linear infinite;
+    }
+
+    .card {
+      background-color: #0a0a0a;
+      border-radius: 12px;
+      padding: 28px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #888888;
+      cursor: default;
+      transition: text-shadow 0.3s ease;
+    }
+
+    /* Luz verde recorriendo el título al pasar el mouse */
+    h2:hover {
+      background: linear-gradient(
+        110deg,
+        #1b8a44 32%,
+        #b8ffd0 50%,
+        #1b8a44 68%
+      );
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 14px rgba(37, 211, 102, 0.45);
+      animation: brillo-verde 1.6s linear infinite;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      color: #777777;
+      margin-bottom: 6px;
+      margin-top: 14px;
+    }
+
+    .campo-wrap {
+      width: 100%;
+    }
+
+    input, textarea {
+      width: 100%;
+      background-color: transparent;
+      color: #999999;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+      display: block;
+      transition: color 0.25s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #4d4d4d;
+    }
+
+    .campo-wrap:hover input,
+    .campo-wrap:hover textarea,
+    .campo-wrap:focus-within input,
+    .campo-wrap:focus-within textarea {
+      color: #25D366;
+    }
+
+    .campo-wrap:focus-within {
+      box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.2);
+    }
+
+    textarea {
+      min-height: 85px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .numero-limpio {
+      font-size: 0.78rem;
+      color: #666666;
+      margin-top: 6px;
+      min-height: 16px;
+      transition: color 0.25s ease;
+    }
+
+    .card:hover .numero-limpio {
+      color: #25D366;
+    }
+
+    .botones {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button, .btn-abrir {
+      flex: 1;
+      padding: 11px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      background-color: #000000;
+      color: #888888;
+    }
+
+    .btn-abrir:hover {
+      background-color: #25D366;
+      color: #000000;
+    }
+
+    .btn-copiar:hover {
+      background-color: rgba(37, 211, 102, 0.12);
+      color: #25D366;
+    }
+
+    .resultado {
+      margin-top: 18px;
+      padding: 12px;
+      font-size: 0.8rem;
+      color: #666666;
+      word-break: break-all;
+    }
+
+    .resultado:hover {
+      color: #25D366;
+    }
+  </style>
+</head>
+<body>
+  <div class="card borde-led">
+    <h2>Link de WhatsApp</h2>
+
+    <label for="telefono">Tel</label>
+    <div class="campo-wrap borde-led">
+      <input
+        id="telefono"
+        type="text"
+        placeholder="+54 9 11..."
+        autocomplete="off"
+      />
+    </div>
+    <div class="numero-limpio" id="previewNumero"></div>
+
+    <label for="mensaje">Texto</label>
+    <div class="campo-wrap borde-led">
+      <textarea id="mensaje" placeholder="Mensaje..."></textarea>
+    </div>
+
+    <div class="botones">
+      <a id="abrirBtn" class="btn-abrir borde-led" href="#" target="_blank" rel="noopener noreferrer">Ir</a>
+      <button type="button" class="btn-copiar borde-led" id="copiarBtn">Copiar</button>
+    </div>
+
+    <div class="resultado borde-led" id="resultado">Sin número</div>
+  </div>
+
+  <script>
+    const telefonoInput = document.getElementById("telefono");
+    const mensajeInput = document.getElementById("mensaje");
+    const previewNumero = document.getElementById("previewNumero");
+    const resultado = document.getElementById("resultado");
+    const abrirBtn = document.getElementById("abrirBtn");
+    const copiarBtn = document.getElementById("copiarBtn");
+
+    mensajeInput.value = "Feliz cumplea\u00F1os \u{1F382}\u{1F388}\u{2615}\u{FE0F}";
+
+    function actualizarLink() {
+      const soloNumeros = telefonoInput.value.replace(/\D/g, "");
+
+      previewNumero.textContent = soloNumeros ? soloNumeros : "";
+
+      if (!soloNumeros) {
+        resultado.textContent = "Sin número";
+        abrirBtn.href = "#";
+        return "";
+      }
+
+      const textoFinal = mensajeInput.value.trim();
+      const link = textoFinal
+        ? `https://api.whatsapp.com/send?phone=${soloNumeros}&text=${encodeURIComponent(textoFinal)}`
+        : `https://api.whatsapp.com/send?phone=${soloNumeros}`;
+
+      resultado.textContent = link;
+      abrirBtn.href = link;
+      return link;
+    }
+
+    telefonoInput.addEventListener("input", actualizarLink);
+    mensajeInput.addEventListener("input", actualizarLink);
+
+    abrirBtn.addEventListener("click", (e) => {
+      const link = actualizarLink();
+      if (!link) {
+        e.preventDefault();
+        telefonoInput.focus();
+      }
+    });
+
+    copiarBtn.addEventListener("click", async () => {
+      const link = actualizarLink();
+      if (!link) {
+        telefonoInput.focus();
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(link);
+        copiarBtn.textContent = "Listo";
+        setTimeout(() => (copiarBtn.textContent = "Copiar"), 1500);
+      } catch {
+        alert("Error");
+      }
+    });
+  </script>
+</body>
+</html>
